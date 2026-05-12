@@ -4,7 +4,6 @@ import pluginReact from "eslint-plugin-react";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
-  // Global ignores — must be a standalone object with ONLY `ignores`
   {
     ignores: ["dist/**", "build/**", "node_modules/**", "**/*.min.js"],
   },
@@ -17,9 +16,17 @@ export default defineConfig([
 
     languageOptions: {
       globals: {
-        ...globals.browser,  // gives you window, document, setTimeout, fetch, etc.
-        ...globals.node,     // optional: adds process, __dirname, etc.
+        ...globals.browser,
+        ...globals.node,
+
+        // ✅ ADD THIS (CYPRESS FIX)
+        cy: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        beforeEach: "readonly",
+        expect: "readonly",
       },
+
       parserOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
@@ -42,9 +49,9 @@ export default defineConfig([
     rules: {
       "react/react-in-jsx-scope": "off",
       "react/jsx-uses-react": "off",
-      "react/prop-types": "off",        // turn off if not using PropTypes
-      "no-unused-vars": "warn",         // warn instead of error, common in bundles
-      "no-prototype-builtins": "warn",  // or "off" if you don't control the code
+      "react/prop-types": "off",
+      "no-unused-vars": "warn",
+      "no-prototype-builtins": "warn",
     },
   },
 ]);
