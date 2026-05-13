@@ -151,7 +151,7 @@ export default function ProductList() {
   // SORTING
   // =========================
 
-  const sortedProducts = [...products].sort((a, b) => {
+  const sortedProducts = [...(products || [])].sort((a, b) =>{
     if (sort === "low") {
       return a.price - b.price;
     }
@@ -688,6 +688,7 @@ export default function ProductList() {
               columns={columns}
               getRowId={(row) => row._id}
               autoHeight
+              disableVirtualization
               disableRowSelectionOnClick
               pageSizeOptions={[5, 10, 25]}
               initialState={{

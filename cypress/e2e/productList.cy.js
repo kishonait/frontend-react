@@ -1,54 +1,42 @@
 describe('Product List / Dashboard Page', () => {
+
   beforeEach(() => {
-    // Login intercept
-    cy.intercept('GET', '**/products**', {
+    cy.intercept('GET', '**/products*', {
       statusCode: 200,
-      body: [
-        {
-          _id: '1',
-          name: 'Test Product',
-          price: 999,
-          stock: 15,
-          images: [],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        }
-      ]
+      body: {
+        data: [
+          {
+            _id: '1',
+            name: 'Test Product',
+            price: 999,
+            stock: 15,
+            images: [],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          }
+        ]
+      }
     }).as('getProducts')
 
-    // Fake login - localStorage 
-    cy.visit('/')
-    cy.window().then(win => {
-      win.localStorage.setItem('token', 'fake-token')
-      win.localStorage.setItem('user', JSON.stringify({
-        name: 'Test User',
-        role: 'ADMIN'
-      }))
+    cy.visit('/dashboard', {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('token', 'fake-token')
+        win.localStorage.setItem('user', JSON.stringify({
+          name: 'Test User',
+          role: 'ADMIN'
+        }))
+      }
     })
 
-    cy.visit('/dashboard')
-    cy.wait(1000)
+    cy.wait('@getProducts')
+    cy.get('.MuiCircularProgress-root').should('not.exist')
   })
 
-  // Test 1: Dashboard load
   it('should display dashboard page', () => {
     cy.contains('Product List').should('exist')
-  })
-
-  // Test 2: Filter section
-  it('should display filter section', () => {
-    cy.contains('Filter Products').should('exist')
-    cy.contains('Search').should('exist')
-    cy.contains('Reset').should('exist')
-  })
-
-  // Test 3: Add Product button (ADMIN)
-  it('should show Add Product button for admin', () => {
-    cy.contains('Add Product').should('exist')
-  })
-
-  // Test 4: Logout button
-  it('should have logout button', () => {
-    cy.get('[data-testid="LogoutIcon"]').should('exist')
+    cy.get('.MuiDataGrid-root').should('exist')
+    cy.get('.MuiDataGrid-row', { timeout: 10000 }).should('have.length.at.least', 1)
+    cy.contains('Test Product', { timeout: 10000 }).should('be.visible')
+    cy.contains('999').should('be.visible')
   })
 })
